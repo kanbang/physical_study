@@ -3,47 +3,61 @@
     <h2 class="sec">交互仿真室</h2>
     <p class="sub">轨迹由数值积分实时计算；可直接拖动画面中的小球、测力计，也可点「自动演示」看它自己来回变化。拖参数会重置当前实验。</p>
     <div class="labwrap">
-      <div class="card pad" style="align-self:start">
-        <h3 style="margin-bottom:8px">实验选择</h3>
-        <div class="simlist">
-          <button v-for="s in SIMS" :key="s.id" :class="{on:s.id===LABS.id}" @click="selectSim(s.id)">
-            <b>{{ s.name }}</b><br><span class="tiny muted">{{ s.brief }}</span>
-          </button>
+      <aside class="labside">
+        <div class="card simpanel">
+          <div class="simpanel-head">
+            <div class="spread"><h3 style="margin:0">实验选择</h3><span class="tag blue">{{ shown.length }} / {{ SIMS.length }}</span></div>
+            <input class="input simsearch" v-model="query" type="search" placeholder="搜索实验名称或关键词" aria-label="搜索实验">
+          </div>
+          <div class="simlist" ref="listEl">
+            <button v-for="s in shown" :key="s.id" :ref="el => { if (el) btnEls[s.id] = el; else delete btnEls[s.id] }"
+                    :class="{on:s.id===LABS.id}" @click="selectSim(s.id)">
+              <b>{{ s.name }}</b><br><span class="tiny muted">{{ s.brief }}</span>
+            </button>
+            <p v-if="!shown.length" class="empty2">没有匹配的实验</p>
+          </div>
+          <div class="simfoot tiny muted">共 {{ SIMS.length }} 个实验 · 此列表单独滚动</div>
         </div>
-        <div class="divider"></div>
-        <h3>参数</h3>
-        <div>
-          <div v-for="p in LABS.def.params" :key="p.k" class="param">
-            <template v-if="p.type==='select'">
-              <div class="pl"><span>{{ p.label }}</span></div>
-              <select class="input" :value="LABS.params[p.k]" @change="onParamChange(p,$event)">
-                <option v-for="o in p.options" :key="o.v" :value="o.v">{{ o.n }}</option>
-              </select>
-            </template>
-            <template v-else>
-              <div class="pl"><span>{{ p.label }}</span><b>{{ fmtNum(LABS.params[p.k],2) }} {{ p.unit }}</b></div>
-              <input type="range" :min="p.min" :max="p.max" :step="p.step" :value="LABS.params[p.k]" @input="setParam(p.k,$event.target.value)">
-            </template>
+      </aside>
+      <div class="labmain">
+        <div class="card labbar" v-if="LABS.def">
+          <div class="spread" style="margin-bottom:10px">
+            <h3 style="margin:0">参数</h3>
+            <span class="tag">{{ LABS.def.name }}</span>
+          </div>
+          <div class="paramgrid">
+            <div v-for="p in LABS.def.params" :key="p.k" class="param">
+              <template v-if="p.type==='select'">
+                <div class="pl"><span>{{ p.label }}</span></div>
+                <select class="input" :value="LABS.params[p.k]" @change="onParamChange(p,$event)">
+                  <option v-for="o in p.options" :key="o.v" :value="o.v">{{ o.n }}</option>
+                </select>
+              </template>
+              <template v-else>
+                <div class="pl"><span>{{ p.label }}</span><b>{{ fmtNum(LABS.params[p.k],2) }} {{ p.unit }}</b></div>
+                <input type="range" :min="p.min" :max="p.max" :step="p.step" :value="LABS.params[p.k]" @input="setParam(p.k,$event.target.value)">
+              </template>
+            </div>
+          </div>
+          <div class="labctl">
+            <button class="btn primary sm" @click="togglePlay">{{ LABS.playing ? '暂停' : '继续' }}</button>
+            <button v-if="LABS.def.autoKey" class="btn sm" @click="toggleAuto">
+              {{ LABS.params[LABS.def.autoKey] === 'auto' ? '✋ 手动控制' : '▶ 自动演示' }}
+            </button>
+            <button class="btn sm" @click="resetSim">重置</button>
+            <span class="labctl-spacer"></span>
+            <span class="tiny muted">速度</span>
+            <select class="input" style="width:auto;padding:4px 8px;font-size:11.5px" v-model.number="LABS.speed">
+              <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
+            </select>
           </div>
         </div>
-        <div class="row" style="margin-top:12px">
-          <button class="btn primary sm" @click="togglePlay">{{ LABS.playing ? '暂停' : '继续' }}</button>
-          <button v-if="LABS.def.autoKey" class="btn sm" @click="toggleAuto">
-            {{ LABS.params[LABS.def.autoKey] === 'auto' ? '✋ 手动控制' : '▶ 自动演示' }}
-          </button>
-          <button class="btn sm" @click="resetSim">重置</button>
-          <select class="input" style="width:auto;padding:4px 8px;font-size:11.5px" v-model.number="LABS.speed">
-            <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option>
-          </select>
-        </div>
-      </div>
-      <div>
         <div class="canvasbox">
           <canvas id="simCanvas" ref="canvasEl" style="touch-action:none"
                   @pointerdown="onPointerDown" @pointermove="onPointerMove"
                   @pointerup="onPointerUp" @pointercancel="onPointerUp" @pointerleave="onPointerLeave"></canvas>
         </div>
-        <p v-if="LABS.def.tip" class="tiny muted" style="margin:6px 0 0">{{ LABS.def.tip }}</p>
+        <p v-if="LABS.def && LABS.def.tip" class="tiny muted" style="margin:6px 0 0">{{ LABS.def.tip }}</p>
         <div class="card pad" style="margin-top:12px">
           <div class="spread"><h3>实时读数 · 数值解 vs 解析解</h3><span class="tag green">{{ timeTag }}</span></div>
           <div class="readouts">
@@ -58,12 +72,28 @@
 </template>
 
 <script setup>
-import {ref, computed, onMounted, onUnmounted} from 'vue'
+import {ref, computed, watch, nextTick, onMounted, onUnmounted} from 'vue'
 import {UI, LABS, selectSim, SIMS} from '../store.js'
 import {fmtNum} from '../lib/canvasUtils.js'
 
 const canvasEl = ref(null)
+const listEl = ref(null)
 const rows = ref([])
+const query = ref('')
+const btnEls = {}
+const shown = computed(() => {
+  const q = query.value.trim().toLowerCase()
+  return q ? SIMS.filter(s => (s.name + ' ' + (s.brief || '')).toLowerCase().includes(q)) : SIMS
+})
+/* 选中项滚入列表可视区；只改列表自身的 scrollTop，不牵动右侧与页面 */
+function revealActive() {
+  const box = listEl.value, el = btnEls[LABS.id]
+  if (!box || !el) return
+  const r = el.getBoundingClientRect(), b = box.getBoundingClientRect()
+  if (r.top < b.top) box.scrollTop -= b.top - r.top + 10
+  else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom + 10
+}
+watch([() => LABS.id, query], () => nextTick(revealActive))
 const timeTag = computed(() => {
   const s = LABS.state; if (!s) return ''
   return LABS.id === 'mag' ? 'φ = ' + fmtNum(s.phi, 2) + ' rad' : 't = ' + fmtNum(s.t, 2) + ' s'
@@ -168,6 +198,7 @@ const onResize = () => { if (UI.view === 'lab') draw() }
 onMounted(() => {
   if (!LABS.def) selectSim('proj')
   updateReadouts()
+  nextTick(revealActive)
   rafId = requestAnimationFrame(tick)
   window.addEventListener('resize', onResize)
 })

@@ -32,7 +32,8 @@ test('08–11 四个新仿真均已由插件机制自动注册', () => {
   for (const id of ['kepler', 'collision', 'rc', 'photo']) {
     assert.ok(defs.has(id), '未注册：' + id)
   }
-  assert.equal(defs.size, 13)
+  // 只设下限：以后往 src/sims/ 丢新文件即自动纳入，本测试无需改动
+  assert.ok(defs.size >= 13, '仿真数量不应少于 13，实际 ' + defs.size)
 })
 
 test('08 开普勒：活力公式、面积速度、能量、周期全部与解析一致', () => {

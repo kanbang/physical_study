@@ -122,17 +122,32 @@ ol.clean li{margin:5px 0;font-size:12.8px;color:var(--ink2)}
 .check{display:flex;gap:9px;align-items:flex-start;padding:5px 0;font-size:12.5px;color:var(--ink2);cursor:pointer}
 .check input{margin-top:3px;accent-color:var(--brand)}
 .check.done span{text-decoration:line-through;color:var(--ink3)}
-/* lab */
-.labwrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px}
-.simlist{display:flex;flex-direction:column;gap:6px}
-.simlist button{text-align:left;border:1px solid transparent;background:transparent;padding:9px 11px;border-radius:8px;font-size:12.5px;color:var(--ink2)}
+/* lab：左栏固定视高、独立滚动；参数工具条在右侧画布上方，任何时刻都可见 */
+.labwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:14px;align-items:start}
+.labside{position:sticky;top:78px;height:calc(100vh - 96px);min-height:380px;display:flex}
+.simpanel{display:flex;flex-direction:column;width:100%;min-height:0;padding:14px 12px 10px}
+.simpanel-head{flex:0 0 auto}
+.simsearch{margin-top:9px;padding:6px 10px;font-size:12px}
+.simlist{display:flex;flex-direction:column;gap:4px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 6px 0;scrollbar-width:thin;scrollbar-color:#c8d5ef transparent}
+.simlist::-webkit-scrollbar{width:7px}
+.simlist::-webkit-scrollbar-thumb{background:#c8d5ef;border-radius:8px}
+.simlist::-webkit-scrollbar-thumb:hover{background:#a9bce8}
+.simlist button{text-align:left;border:1px solid transparent;background:transparent;padding:8px 10px;border-radius:8px;font-size:12.5px;color:var(--ink2);flex:0 0 auto;transition:.12s}
+.simlist button:hover{background:var(--surface2);color:var(--ink)}
 .simlist button.on{background:var(--brandSoft);border-color:#d5e0ff;color:var(--brand);font-weight:650}
+.simfoot{flex:0 0 auto;border-top:1px solid var(--line);margin-top:8px;padding-top:8px;text-align:center}
+.labbar{padding:14px 16px;margin-bottom:12px}
+.paramgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 20px}
+.paramgrid .param{margin-bottom:0}
+.labctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.labctl-spacer{flex:1}
 .canvasbox{position:relative;background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden}
-canvas{display:block;width:100%;height:420px}
+canvas{display:block;width:100%;height:clamp(300px,46vh,420px)}
 .param{margin-bottom:11px}
-.param .pl{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink2);margin-bottom:3px}
-.param .pl b{font-family:var(--mono);color:var(--brand)}
+.param .pl{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;color:var(--ink2);margin-bottom:3px}
+.param .pl b{font-family:var(--mono);color:var(--brand);white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--brand);height:16px}
+.paramgrid select.input{padding:5px 8px;font-size:11.5px}
 .readouts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin-top:6px}
 .simnote{font-size:12px;color:var(--ink2);background:var(--surface2);border-radius:8px;padding:10px 13px;margin-top:12px}
 .simnote b{color:var(--ink)}
@@ -179,8 +194,8 @@ input[type=range]{width:100%;accent-color:var(--brand);height:16px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--ink3);margin-top:8px}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .footer{color:var(--ink3);font-size:11px;text-align:center;margin-top:34px;line-height:1.8}
-@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.labwrap{grid-template-columns:1fr}.praclist{grid-template-columns:1fr}}
-@media(max-width:720px){.sidebar{width:100%;height:auto;position:relative;flex-basis:auto;border-right:0;border-bottom:1px solid var(--line)}.app{flex-direction:column}.nav{flex-direction:row;overflow:auto;padding:6px}.nav .group{display:none}.nav button{white-space:nowrap;width:auto}.sidefoot{display:none}.topbar{padding:0 16px}.content{padding:18px 14px 40px}.g2,.g3,.g4{grid-template-columns:1fr}.readouts{grid-template-columns:1fr}.blankrow label{flex-basis:110px;width:110px}canvas{height:340px}}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.labwrap{grid-template-columns:1fr}.labside{position:static;height:auto;min-height:0}.simpanel{max-height:300px}.simlist{flex:0 0 auto;max-height:220px}.praclist{grid-template-columns:1fr}}
+@media(max-width:720px){.sidebar{width:100%;height:auto;position:relative;flex-basis:auto;border-right:0;border-bottom:1px solid var(--line)}.app{flex-direction:column}.nav{flex-direction:row;overflow:auto;padding:6px}.nav .group{display:none}.nav button{white-space:nowrap;width:auto}.sidefoot{display:none}.topbar{padding:0 16px;gap:8px}.topbar .crumb span{display:none}.topbar .pill ~ .pill{display:none}.content{padding:18px 14px 40px}.g2,.g3,.g4{grid-template-columns:1fr}.readouts{grid-template-columns:1fr}.blankrow label{flex-basis:110px;width:110px}canvas{height:340px}.paramgrid{grid-template-columns:1fr}.labctl-spacer{flex-basis:100%}}
 
 /* ============ Vue 版新增：主从双栏布局（替代双排折叠卡片） ============ */
 .split{display:grid;grid-template-columns:320px minmax(0,1fr);gap:14px;align-items:start}
