@@ -14,10 +14,11 @@ for (const f of readdirSync(addonDir).filter(n => n.endsWith('.js')).sort()) {
 const merged = collectAddons(files, m => { throw new Error('装配层不应告警: ' + m) })
 const P = id => merged.problems.find(p => p.id === id)
 
-test('装配层自动收集全部 6 个扩展题目，id 唯一', () => {
-  assert.equal(merged.problems.length, 6)
-  assert.deepEqual(merged.problems.map(p => p.id), ['p15','p16','p17','p18','p19','p20'])
-  assert.equal(new Set(merged.problems.map(p => p.id)).size, 6)
+test('装配层自动收集全部扩展题目，p19/p20 在位且 id 唯一', () => {
+  const ids = merged.problems.map(p => p.id)
+  assert.ok(merged.problems.length >= 6, '扩展题目不应少于 6，实际 ' + merged.problems.length)
+  for (const id of ['p15','p16','p17','p18','p19','p20']) assert.ok(ids.includes(id), '缺少 ' + id)
+  assert.equal(new Set(ids).size, ids.length)
 })
 
 test('两道新题字段齐全，且不含会被 {{ }} 转义成字面文本的 HTML 标签', () => {

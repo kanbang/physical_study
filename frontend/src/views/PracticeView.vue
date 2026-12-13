@@ -11,8 +11,9 @@
         </div>
         <div class="split-list" style="max-height:calc(100vh - 320px)">
           <div v-for="p in list" :key="p.id" class="srow" :class="{on:p.id===PRAC.current}" @click="openProblem(p.id)">
-            <span class="tag" :class="p.level==='初中'?'green':'blue'">{{ p.level }}</span>
-            <span class="tag">{{ p.dom }}</span>
+              <span class="tag" :class="p.level==='初中'?'green':'blue'">{{ p.level }}</span>
+              <span v-if="p.olympiad" class="tag orange">奥赛</span>
+              <span class="tag">{{ p.dom }}</span>
             <span class="t">{{ p.title }}<br><span class="sub">{{ modelName(p) }} · {{ p.answers.length }} 个空</span></span>
           </div>
           <div v-if="!list.length" class="empty2">这个筛选下还没有题目。</div>
@@ -27,6 +28,7 @@
           <div class="spread">
             <div class="row">
               <span class="tag" :class="cur.level==='初中'?'green':'blue'">{{ cur.level }}竞赛</span>
+              <span v-if="cur.olympiad" class="tag orange">奥赛</span>
               <span class="tag">{{ cur.dom }}</span>
               <span class="tag orange">{{ modelName(cur) }}</span>
               <span v-if="cur.custom" class="tag orange">我添加</span>
@@ -92,10 +94,11 @@ import {fmtNum} from '../lib/canvasUtils.js'
 import MathText from '../components/MathText.vue'
 import {escHtml} from '../lib/tex.js'
 
-const chips = [['全部', '全部'], ['初中', '初中'], ['高中', '高中'], ['我做错的', 'wrong'], ['待复习', 'due'], ['我的题库', 'mine']]
+const chips = [['全部', '全部'], ['初中', '初中'], ['高中', '高中'], ['奥赛', 'olympiad'], ['我做错的', 'wrong'], ['待复习', 'due'], ['我的题库', 'mine']]
 const reasons = ['概念不清', '模型识别', '计算失误', '审题漏条件']
 const list = computed(() => problems.value.filter(p =>
   UI.pracLevel === '全部' ||
+  UI.pracLevel === 'olympiad' && p.olympiad === true ||
   (UI.pracLevel === '初中' || UI.pracLevel === '高中') && p.level === UI.pracLevel ||
   UI.pracLevel === 'wrong' && DB.wrong[p.id] ||
   UI.pracLevel === 'due' && dueList().includes(p.id) ||
