@@ -3,6 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readdirSync} from 'node:fs'
+import {layout, tabRects} from '../src/lib/triLab.js'
 
 const simDir = new URL('../src/sims/', import.meta.url)
 const defs = new Map()
@@ -82,10 +83,11 @@ test('仿真 16：自动往返不越界、pointer 拖拽契约、极值参数与
   for (let i = 0; i < 240 * 30; i++) { d.step(1/240, p, s); lo = Math.min(lo, s.phi); hi = Math.max(hi, s.phi) }
   assert.ok(lo >= -1e-6 && hi <= 89 + 1e-6 && hi > 80, '自动往返应覆盖到接近 89°')
   const pm = {...p, auto:'manual', phi:0}, sm = d.init(pm)
-  const hit = d.pointer('down', 335, 480, sm, pm, 900, 560)
+  const g = layout(900, 560, pm)
+  const hit = d.pointer('down', g.ox + pm.L * g.sc, g.oy, sm, pm, 900, 560)
   assert.ok(hit, 'φ=0 时小球应能被命中')
   if (hit) {
-    d.pointer('move', 300, 400, sm, pm, 900, 560)
+    d.pointer('move', g.ox + 0.18 * g.sc, g.oy - 0.30 * g.sc, sm, pm, 900, 560)
     assert.ok(pm.phi > 0 && pm.phi <= 89, '拖拽应更新 phi，实际 ' + pm.phi)
     d.pointer('up', 0, 0, sm, pm, 900, 560)
     assert.equal(sm.grab, null)
@@ -99,4 +101,24 @@ test('仿真 16：自动往返不越界、pointer 拖拽契约、极值参数与
     try { d.draw(mockCtx(), 900, 560, ss, pp) } catch (e) { bad++; console.log('DRAW BAD', e.message) }
   }
   assert.equal(bad, 0, cases + ' 组极值参数中有 ' + bad + ' 组异常')
+})
+
+test('仿真 16：五步分步讲解可绘制、步骤标签可点击且不吞拖拽', () => {
+  const d = of('ropeTri'), base = params('ropeTri')
+  const sp = d.params.find(q => q.k === 'step')
+  assert.ok(sp && sp.type === 'select' && sp.options.length === 5, '应有 5 步讲解下拉')
+  for (const step of ['1', '2', '3', '4', '5']) {
+    for (const [mg, h, L, alpha, phi] of [[10, .6, .4, 53, 30], [20, .4, .55, 75, 89], [4, 1, .2, 20, 0]]) {
+      const p = {...base, step, mg, h, L, alpha, phi, auto: 'manual'}, s = d.init(p)
+      assert.doesNotThrow(() => d.draw(mockCtx(), 900, 560, s, p), 'step ' + step + ' @900×560')
+      assert.doesNotThrow(() => d.draw(mockCtx(), 873, 420, s, p), 'step ' + step + ' @873×420')
+    }
+  }
+  const p2 = {...base, auto: 'manual', phi: 0}, s2 = d.init(p2)
+  const r3 = tabRects(900, 560).find(r => r.k === '3')
+  assert.equal(d.pointer('down', r3.x + r3.w / 2, r3.y + r3.h / 2, s2, p2, 900, 560), false)
+  assert.equal(p2.step, '3')
+  const g = layout(900, 560, p2)
+  assert.ok(d.pointer('down', g.ox + p2.L * g.sc, g.oy, s2, p2, 900, 560), '切步骤后仍能拖小球')
+  d.pointer('up', 0, 0, s2, p2, 900, 560)
 })

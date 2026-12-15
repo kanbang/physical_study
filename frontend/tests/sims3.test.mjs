@@ -3,6 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readdirSync} from 'node:fs'
+import {layout, tabRects} from '../src/lib/triLab.js'
 
 const simDir = new URL('../src/sims/', import.meta.url)
 const defs = new Map()
@@ -73,10 +74,11 @@ test('仿真 14：自动往返不越界、pointer 拖拽契约、极值参数与
   assert.ok(lo >= -1e-6 && hi <= 89 + 1e-6 && hi > 80, '自动往返应覆盖到接近 89°')
   // 拖小球：down 命中后 move 应把 phi 写回 params（用确定初态保证命中）
   const pm = {...p, auto:'manual', phi:0}, sm = d.init(pm)
-  const hit = d.pointer('down', 335, 480, sm, pm, 900, 560)
+  const g = layout(900, 560, pm)
+  const hit = d.pointer('down', g.ox + pm.L * g.sc, g.oy, sm, pm, 900, 560)
   assert.ok(hit, 'φ=0 时小球应能被命中')
   if (hit) {
-    d.pointer('move', 300, 400, sm, pm, 900, 560)
+    d.pointer('move', g.ox + 0.18 * g.sc, g.oy - 0.30 * g.sc, sm, pm, 900, 560)
     assert.ok(pm.phi > 0 && pm.phi <= 89, '拖拽应更新 phi，实际 ' + pm.phi)
     d.pointer('up', 0, 0, sm, pm, 900, 560)
     assert.equal(sm.grab, null)
@@ -90,6 +92,29 @@ test('仿真 14：自动往返不越界、pointer 拖拽契约、极值参数与
     try { d.draw(mockCtx(), 900, 560, ss, pp) } catch (e) { bad++; console.log('DRAW BAD', e.message) }
   }
   assert.equal(bad, 0, cases + ' 组极值参数中有 ' + bad + ' 组异常')
+})
+
+test('仿真 14：五步分步讲解可绘制、步骤标签可点击且不吞拖拽', () => {
+  const d = of('simTri'), base = params('simTri')
+  const sp = d.params.find(q => q.k === 'step')
+  assert.ok(sp && sp.type === 'select' && sp.options.length === 5, '应有 5 步讲解下拉')
+  assert.ok(sp.keepState, '切换步骤不应重置仿真状态')
+  for (const step of ['1', '2', '3', '4', '5']) {
+    for (const [mg, h, L, alpha, phi] of [[10, .6, .4, 53, 30], [20, .4, .55, 75, 89], [4, 1, .2, 20, 0]]) {
+      const p = {...base, step, mg, h, L, alpha, phi, auto: 'manual'}, s = d.init(p)
+      assert.doesNotThrow(() => d.draw(mockCtx(), 900, 560, s, p), 'step ' + step + ' @900×560')
+      assert.doesNotThrow(() => d.draw(mockCtx(), 873, 420, s, p), 'step ' + step + ' @873×420')
+    }
+  }
+  const p2 = {...base, auto: 'manual', phi: 0}, s2 = d.init(p2)
+  for (const r of tabRects(900, 560)) {
+    assert.equal(d.pointer('down', r.x + r.w / 2, r.y + r.h / 2, s2, p2, 900, 560), false, '点标签不应被当作拖拽')
+    assert.equal(p2.step, r.k, '点标签应切换步骤')
+  }
+  const g = layout(900, 560, p2)
+  assert.ok(d.pointer('down', g.ox + p2.L * g.sc, g.oy, s2, p2, 900, 560), '切步骤后仍能拖小球')
+  d.pointer('up', 0, 0, s2, p2, 900, 560)
+  assert.equal(s2.grab, null)
 })
 
 test('仿真 15：T₁=T₂ 一直减、N 与 F 一直增、末态 O₂ 与 O 等高', () => {

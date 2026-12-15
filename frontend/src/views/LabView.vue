@@ -26,7 +26,7 @@
             <span class="tag">{{ LABS.def.name }}</span>
           </div>
           <div class="paramgrid">
-            <div v-for="p in LABS.def.params" :key="p.k" class="param">
+            <div v-for="p in visibleParams" :key="p.k" class="param">
               <template v-if="p.type==='select'">
                 <div class="pl"><span>{{ p.label }}</span></div>
                 <select class="input" :value="LABS.params[p.k]" @change="onParamChange(p,$event)">
@@ -85,6 +85,12 @@ const shown = computed(() => {
   const q = query.value.trim().toLowerCase()
   return q ? SIMS.filter(s => (s.name + ' ' + (s.brief || '')).toLowerCase().includes(q)) : SIMS
 })
+/* 参数可按当前选择有条件显示（p.when(params)）：如演示台切换第三边约束后只露出相关参数 */
+const visibleParams = computed(() => {
+  const d = LABS.def
+  if (!d) return []
+  return d.params.filter(p => !p.when || p.when(LABS.params))
+})
 /* 选中项滚入列表可视区；只改列表自身的 scrollTop，不牵动右侧与页面 */
 function revealActive() {
   const box = listEl.value, el = btnEls[LABS.id]
@@ -101,15 +107,18 @@ const timeTag = computed(() => {
 
 function setParam(k, v, isSelect) {
   LABS.params[k] = isSelect ? v : Number(v)
-  // 拖控制类滑块时自动切到手动，避免自动演示立刻把角度抢回去
   const d = LABS.def
+  // 只影响“讲法与高亮”的参数（如讲解步骤）不重置仿真状态，避免打断自动演示
+  const pd = (d.params || []).find(q => q.k === k)
+  if (pd && pd.keepState) { updateReadouts(); draw(); return }
+  // 拖控制类滑块时自动切到手动，避免自动演示立刻把角度抢回去
   if (d.autoKey && (d.manualKeys || []).includes(k)) LABS.params[d.autoKey] = 'manual'
   LABS.state = d.init(LABS.params)
   updateReadouts(); draw()
 }
 function onParamChange(p, e) {
   if (p.k === LABS.def.autoKey) setAuto(e.target.value)
-  else setParam(p.k, e.target.value, false)
+  else setParam(p.k, e.target.value, p.type === 'select')
 }
 function setAuto(v) {
   const d = LABS.def
