@@ -88,7 +88,19 @@ const CMD_LIST = ['int','iint','oint','sum','prod','lim','mathrm','mathbf','math
   'parallel','perp','infty','partial','nabla','therefore','because',
   'Rightarrow','Leftarrow','Leftrightarrow','rightarrow','leftarrow','longrightarrow','to',
   'sin','cos','tan','cot','sec','csc','sinh','cosh','tanh','arcsin','arccos','arctan','log','ln','exp',
-  'max','min','sup','inf']
+  'max','min','sup','inf',
+  /* 以下命令常与短命令同前缀（\left 前缀是 \le、\leqslant 前缀是 \le、\quad 无前缀但成对出现），
+     不列入白名单会被「拆粘连」误伤成 \le ft / \le qslant，整条公式标红 */
+  'left','right','middle','big','Big','bigg','Bigg','bigl','bigr','Bigl','Bigr','leftrightarrow','longleftarrow','longleftrightarrow',
+  'quad','qquad','enspace','thinspace','negthinspace','hspace','vspace','kern','mkern','mskip','phantom','hphantom','vphantom',
+  'ldots','cdots','vdots','ddots','dots','prime','backprime',
+  'leqslant','geqslant','lesssim','gtrsim','lessgtr','gtrless','nless','ngtr','nleq','ngeq','neq','not','sim','simeq','cong','approxeq',
+  'triangle','triangledown','square','blacksquare','bigtriangleup','bigtriangledown','angle','measuredangle','perp','parallel','nparallel',
+  'boxed','color','textcolor','fbox','rule','underline','widetilde','widehat','tilde','bar','vec','dot','ddot','breve','check',
+  'overset','underset','stackrel','mathop','mathbin','mathrel','mathord','mathopen','mathclose','mathpunct','mathinner',
+  'limits','nolimits','displaystyle','textstyle','scriptstyle','scriptscriptstyle',
+  'textrm','textit','textsf','texttt','textnormal','mathrm','mathit','mathbf','mathsf','mathtt','mathfrak','mathcal','mathbb','mathscr','boldsymbol','bm',
+  'binom','dbinom','tbinom','overbrace','underbrace','overline','bmod','pmod','mod']
 const CMD_SET = new Set(CMD_LIST)
 const CMD_PREFIXES = [...new Set(CMD_LIST)].sort((a, b) => b.length - a.length)
 

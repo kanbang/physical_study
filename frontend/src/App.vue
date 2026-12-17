@@ -9,6 +9,8 @@
         <div class="group">学习闭环</div>
         <button :class="{active:UI.view==='dashboard'}" @click="go('dashboard')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>学习总览</button>
         <button :class="{active:UI.view==='graph'}" @click="go('graph')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="7" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.4l8 .7M7 8.2l4 7.6M16.5 9.3L13 15.8"/></svg>知识图谱</button>
+        <button :class="{active:UI.view==='daily'}" @click="go('daily')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18M8 14h3M8 17.5h6"/></svg>每日一讲 <span class="badge" style="background:var(--ok)">30天</span></button>
+        <button :class="{active:UI.view==='olympiad'}" @click="go('olympiad')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="9" r="5"/><path d="M8.2 13.2L7 21l5-2.6L17 21l-1.2-7.8"/><path d="M10.2 9l1.3 1.3 2.3-2.4"/></svg>奥赛精讲 <span class="badge" style="background:var(--accent)">赛</span></button>
         <button :class="{active:UI.view==='models'}" @click="go('models')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>物理模型库</button>
         <button :class="{active:UI.view==='wonder'}" @click="go('wonder')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5.9 1.2.9 2.1h5.2c0-.9.3-1.6.9-2.1A6 6 0 0012 3z"/></svg>奇思妙想 <span class="badge" style="background:var(--accent)">趣</span></button>
         <button :class="{active:UI.view==='ai'}" @click="go('ai')"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 01-8 8H4l2.2-2.6A8 8 0 1121 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>AI 助手<span class="badge" style="background:var(--brand2)">AI</span></button>
@@ -71,10 +73,12 @@ import LabView from './views/LabView.vue'
 import PracticeView from './views/PracticeView.vue'
 import WrongView from './views/WrongView.vue'
 import ToolboxView from './views/ToolboxView.vue'
+import DailyView from './views/DailyView.vue'
+import OlympiadView from './views/OlympiadView.vue'
 import AboutView from './views/AboutView.vue'
 
 const COMPS = {dashboard: DashboardView, graph: GraphView, models: ModelsView, wonder: WonderView, ai: AiChatView,
-  lab: LabView, practice: PracticeView, wrong: WrongView, toolbox: ToolboxView, about: AboutView}
+  lab: LabView, practice: PracticeView, wrong: WrongView, toolbox: ToolboxView, daily: DailyView, olympiad: OlympiadView, about: AboutView}
 const viewComp = computed(() => COMPS[UI.view] || DashboardView)
 const crumbTitle = computed(() => (META[UI.view] || META.dashboard)[0])
 const crumbSub = computed(() => (META[UI.view] || META.dashboard)[1])

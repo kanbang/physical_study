@@ -18,7 +18,7 @@ export {DAY}
 
 const KEY = 'physlab.v1', UIDKEY = 'physlab.uid'
 const DEFAULTS = () => ({plan: {}, progress: {}, attempts: [], wrong: {}, days: [], taskOffset: 0, updatedAt: 0,
-  wonder: {revealed: {}, notes: {}, fav: {}}, custom: {problems: [], wonders: []}, ai: {msgs: []}})
+  wonder: {revealed: {}, notes: {}, fav: {}}, custom: {problems: [], wonders: []}, ai: {msgs: []}, daily: {done: {}}})
 
 function normalize(o) {
   const d = DEFAULTS(), m = Object.assign(d, (o && typeof o === 'object') ? o : {})
@@ -29,6 +29,9 @@ function normalize(o) {
   if (!Array.isArray(m.custom.wonders)) m.custom.wonders = []
   m.ai = Object.assign({msgs: []}, (o && o.ai && typeof o.ai === 'object') ? o.ai : {})
   if (!Array.isArray(m.ai.msgs)) m.ai.msgs = []
+  /* 30 天竞赛起步的打卡记录：daily.done[day] = 完成时间戳（按天为键，学内容只读，不写回此处） */
+  m.daily = Object.assign({done: {}}, (o && o.daily && typeof o.daily === 'object') ? o.daily : {})
+  if (!m.daily.done || typeof m.daily.done !== 'object' || Array.isArray(m.daily.done)) m.daily.done = {}
   /* 老数据补 meta：让每条自建内容都有生命周期（草稿 → 已核验），升级不丢内容 */
   for (const arr of [m.custom.problems, m.custom.wonders]) {
     arr.forEach(it => {
@@ -222,12 +225,16 @@ export const UI = reactive({
   pracLevel: '全部', wonderRealm: '全部',
   focusTopic: null, focusWonder: null,
 })
+/* 跨视图选中态：每日一讲点「进阶阅读」跳到奥赛精讲的具体题型 */
+export const OLY = reactive({focus: ''})
 export const META = {
   dashboard: ['学习总览', '把知识点、模型、仿真和错题串成一条闭环'],
   graph: ['知识图谱', '公式必须连着适用条件一起记'],
   models: ['物理模型库', '识别信号 → 建模步骤 → 关键方程 → 陷阱'],
   wonder: ['奇思妙想', '先猜一猜，再揭晓，回家动手试'],
   ai: ['AI 助手', '想法和题目发给 AI，整理成卡片入库'],
+  daily: ['每日一讲', '高一竞赛起步 · 30 天每天一个知识点 + 分层练习，可打印成练习卷'],
+  olympiad: ['奥赛精讲', '复赛综合讲义逐题型讲透 · 分步推导 + 交互演示 + 随堂自测'],
   lab: ['交互仿真室', '数值积分实时推进，解析解并列校验'],
   practice: ['分级训练场', '先提示、再作答、后解析'],
   wrong: ['错题与间隔复习', '1 → 3 → 7 → 15 → 30 天'],
